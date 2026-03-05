@@ -1,0 +1,26 @@
+name: Build Rumble
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Theos
+        run: |
+          git clone --recursive https://github.com ~/theos
+          echo "THEOS=~/theos" >> $GITHUB_ENV
+      - name: Build
+        run: |
+          export THEOS=~/theos
+          make package FINALPACKAGE=1
+      - name: Create IPA
+        run: |
+          mkdir Payload
+          cp -r .theos/obj/*.app Payload/ 2>/dev/null || cp -r obj/*.app Payload/
+          zip -r Rumble.ipa Payload
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rumble-IPA
+          path: Rumble.ipa
